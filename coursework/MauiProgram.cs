@@ -18,6 +18,8 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
+        builder.Services.AddSingleton<coursework.Services.SearchState>();
+
         return builder.Build();
     }
 }
