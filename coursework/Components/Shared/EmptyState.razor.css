@@ -1,0 +1,22 @@
+.empty-state {
+    display: grid;
+    gap: 8px;
+    padding: 72px 24px;
+    justify-items: center;
+    text-align: center;
+}
+
+.icon-tile {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    background: var(--tint);
+    color: var(--tint-text);
+    place-items: center;
+}
+
+h2 {
+    font-family: var(--font-body);
+    font-size: 18px;
+}

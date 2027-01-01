@@ -1,0 +1,21 @@
+@if (Student.Photo != null)
+{
+    <img class="avatar @sizeClass" src="@Student.Photo" alt="" />
+}
+else
+{
+    <span class="avatar @sizeClass" aria-hidden="true">@initials</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public Student Student { get; set; } = new();
+    [Parameter] public bool IsLarge { get; set; }
+
+    private string sizeClass => IsLarge ? "large" : "";
+
+    // "Ram Sharma" becomes "RS".
+    private string initials => string.Concat(
+        Student.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(word => char.ToUpper(word[0])));
+}
