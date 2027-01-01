@@ -1,0 +1,193 @@
+@page "/students"
+@implements IDisposable
+@inject SearchState Search
+
+<div class="page-heading">
+    <div>
+        <h1>Students</h1>
+        <p>@matchingStudents.Count @(matchingStudents.Count == 1 ? "student" : "students") @(hasFilters ? "found" : "in total")</p>
+    </div>
+
+    <button class="button button-light" @onclick="() => isAddingStudent = true">
+        <Icon Name="add" /> Add student
+    </button>
+</div>
+
+<section class="panel">
+    <div class="filter-bar">
+        <select class="input @(programme != "" ? "filter-on" : "")" aria-label="Programme" @bind="programme" @bind:after="ShowFirstPage">
+            <option value="">All programmes</option>
+            @foreach (var option in AcademicOptions.Programmes)
+            {
+                <option value="@option">@option</option>
+            }
+        </select>
+
+        <select class="input @(semester != null ? "filter-on" : "")" aria-label="Semester" @bind="semester" @bind:after="ShowFirstPage">
+            <option value="">All semesters</option>
+            @foreach (var option in AcademicOptions.Semesters)
+            {
+                <option value="@option">Semester @option</option>
+            }
+        </select>
+
+        @if (Search.Text != "")
+        {
+            <span class="search-chip">
+                “@Search.Text”
+                <button aria-label="Clear search" @onclick="ClearSearch"><Icon Name="close" Size="14" /></button>
+            </span>
+        }
+
+        @if (hasFilters)
+        {
+            <button class="reset-button" @onclick="ResetFilters">Reset filters</button>
+        }
+    </div>
+
+    @if (matchingStudents.Count == 0)
+    {
+        <EmptyState IconName="search" Title="No students found" Message="Check the spelling, or reset the filters to see everyone.">
+            <button class="button button-secondary" @onclick="ResetFilters">Reset filters</button>
+        </EmptyState>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>ID</th>
+                        <th>Programme</th>
+                        <th>Semester</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in studentsOnPage)
+                    {
+                        <tr @key="student.StudentId">
+                            <td>
+                                <div class="student-name">
+                                    <StudentAvatar Student="student" />
+                                    <strong>@student.Name</strong>
+                                </div>
+                            </td>
+                            <td class="muted">@student.StudentId</td>
+                            <td>@student.Programme</td>
+                            <td>Semester @student.Semester</td>
+                            <td><StatusBadge IsActive="student.IsActive" /></td>
+                            <td>
+                                <div class="row-actions">
+                                    <button aria-label="Edit @student.Name" title="Edit" @onclick="() => studentToEdit = student">
+                                        <Icon Name="edit" />
+                                    </button>
+                                    <button class="delete-button" aria-label="Delete @student.Name" title="Delete" @onclick="() => studentToDelete = student">
+                                        <Icon Name="delete" />
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-footer">
+            <span class="muted">Showing @firstShown–@lastShown of @matchingStudents.Count</span>
+            <Pagination CurrentPage="currentPage" TotalPages="totalPages" OnPageChanged="ShowPage" />
+        </div>
+    }
+</section>
+
+@if (isAddingStudent || studentToEdit != null)
+{
+    <StudentForm StudentToEdit="studentToEdit" OnSaved="FinishEditing" OnCancel="CloseDialogs" />
+}
+
+@if (studentToDelete != null)
+{
+    <ConfirmationDialog Title="@($"Delete {studentToDelete.Name}?")"
+                        Message="@($"{studentToDelete.StudentId} will be removed for good. To keep the record, set the student to inactive instead.")"
+                        ConfirmText="Delete student"
+                        IsDanger="true"
+                        OnConfirm="DeleteStudent"
+                        OnCancel="CloseDialogs" />
+}
+
+@code {
+    private const int PageSize = 5;
+
+    private List<Student> matchingStudents = [];
+    private IEnumerable<Student> studentsOnPage = [];
+    private int currentPage = 1;
+    private int totalPages = 1;
+
+    private string programme = "";
+    private int? semester;
+
+    private bool isAddingStudent;
+    private Student? studentToEdit;
+    private Student? studentToDelete;
+
+    private bool hasFilters => Search.Text != "" || programme != "" || semester != null;
+    private int firstShown => (currentPage - 1) * PageSize + 1;
+    private int lastShown => Math.Min(currentPage * PageSize, matchingStudents.Count);
+
+    protected override void OnInitialized()
+    {
+        Search.Changed += ShowSearchResults;
+        ShowFirstPage();
+    }
+
+    public void Dispose() => Search.Changed -= ShowSearchResults;
+
+    private void ShowSearchResults()
+    {
+        ShowFirstPage();
+        StateHasChanged();
+    }
+
+    private void ShowFirstPage() => ShowPage(1);
+
+    private void ShowPage(int pageNumber)
+    {
+        matchingStudents = StudentService.GetStudents(Search.Text, semester, programme);
+        totalPages = Math.Max(1, PaginationService.GetTotalPages(matchingStudents.Count, PageSize));
+
+        // Deleting the only student on the last page moves back to the page before it.
+        currentPage = Math.Min(pageNumber, totalPages);
+        studentsOnPage = PaginationService.GetPage(matchingStudents, currentPage, PageSize);
+    }
+
+    private void ClearSearch() => Search.Update("");
+
+    private void ResetFilters()
+    {
+        programme = "";
+        semester = null;
+        ClearSearch();
+    }
+
+    private void FinishEditing()
+    {
+        CloseDialogs();
+        ShowPage(currentPage);
+    }
+
+    private void DeleteStudent()
+    {
+        StudentService.DeleteStudent(studentToDelete!.StudentId);
+        CloseDialogs();
+        ShowPage(currentPage);
+    }
+
+    private void CloseDialogs()
+    {
+        isAddingStudent = false;
+        studentToEdit = null;
+        studentToDelete = null;
+    }
+}
