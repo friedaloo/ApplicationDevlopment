@@ -1,5 +1,90 @@
 ﻿@page "/"
 
-<h1>Hello, world!</h1>
+<div class="page-heading">
+    <div>
+        <h1>@greeting,<br /><span class="teacher-name">@AuthService.CurrentTeacher?.Name</span></h1>
+        <p>Here are your students at a glance.</p>
+    </div>
 
-Welcome to your new app.
+    <button class="button button-light" @onclick="() => isAddingStudent = true">
+        <Icon Name="add" /> Add student
+    </button>
+</div>
+
+<div class="info-cards">
+    <section class="panel card total-card">
+        <h2>Total students</h2>
+        <strong class="total">@students.Count</strong>
+        <p>@activeCount active, @(students.Count - activeCount) inactive</p>
+    </section>
+
+    <section class="panel card">
+        <h2>By programme</h2>
+        @foreach (var group in students.GroupBy(student => student.Programme).OrderBy(group => group.Key))
+        {
+            <p class="count-row"><span>@group.Key</span> <strong>@group.Count()</strong></p>
+        }
+    </section>
+
+    <section class="panel card">
+        <h2>By semester</h2>
+        @foreach (var group in students.GroupBy(student => student.Semester).OrderBy(group => group.Key))
+        {
+            <p class="count-row"><span>Semester @group.Key</span> <strong>@group.Count()</strong></p>
+        }
+    </section>
+</div>
+
+<section class="panel">
+    <div class="list-heading">
+        <h2>Recently added</h2>
+        <a href="/students">View all students <Icon Name="next" Size="16" /></a>
+    </div>
+
+    @foreach (var student in students.TakeLast(3).Reverse())
+    {
+        <div class="student-row">
+            <StudentAvatar Student="student" />
+            <strong>@student.Name</strong>
+            <span>@student.Programme</span>
+            <span class="muted">Semester @student.Semester</span>
+        </div>
+    }
+</section>
+
+@if (isAddingStudent)
+{
+    <StudentForm OnSaved="FinishAdding" OnCancel="() => isAddingStudent = false" />
+}
+
+@code {
+    private List<Student> students = [];
+    private bool isAddingStudent;
+
+    private int activeCount => students.Count(student => student.IsActive);
+
+    private static string greeting
+    {
+        get
+        {
+            var hour = DateTime.Now.Hour;
+
+            if (hour >= 17) return "Good evening";
+            if (hour >= 12) return "Good afternoon";
+            return "Good morning";
+        }
+    }
+
+    protected override void OnInitialized() => LoadStudents();
+
+    private void LoadStudents()
+    {
+        students = StudentService.GetStudents(searchText: "", semester: null);
+    }
+
+    private void FinishAdding()
+    {
+        isAddingStudent = false;
+        LoadStudents();
+    }
+}
