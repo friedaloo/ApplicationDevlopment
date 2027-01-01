@@ -1,0 +1,17 @@
+<Dialog Title="@Title" OnClose="OnCancel">
+    <p class="muted">@Message</p>
+
+    <div class="dialog-actions">
+        <button class="button button-secondary" @onclick="OnCancel">Cancel</button>
+        <button class="button @(IsDanger ? "button-danger" : "button-primary")" @onclick="OnConfirm">@ConfirmText</button>
+    </div>
+</Dialog>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Message { get; set; } = "";
+    [Parameter, EditorRequired] public string ConfirmText { get; set; } = "";
+    [Parameter] public bool IsDanger { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

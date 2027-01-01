@@ -1,0 +1,29 @@
+@implements IDisposable
+@inject SearchState Search
+@inject NavigationManager Navigation
+
+<label class="search-bar">
+    <Icon Name="search" Size="20" />
+    <input type="search"
+           aria-label="Search students"
+           placeholder="Search by name, ID or programme"
+           value="@Search.Text"
+           @oninput="SearchStudents" />
+</label>
+
+@code {
+    protected override void OnInitialized() => Search.Changed += StateHasChanged;
+
+    public void Dispose() => Search.Changed -= StateHasChanged;
+
+    private void SearchStudents(ChangeEventArgs input)
+    {
+        Search.Update(input.Value?.ToString() ?? "");
+
+        // Searching from any other page opens the Students page to show the results.
+        if (!Navigation.Uri.EndsWith("/students"))
+        {
+            Navigation.NavigateTo("/students");
+        }
+    }
+}
