@@ -1,0 +1,35 @@
+.photo-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.form-row {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+}
+
+.status-switch {
+    display: grid;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 7px;
+    background: var(--panel-alt);
+    grid-template-columns: 1fr 1fr;
+}
+
+.status-switch button {
+    height: 36px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.status-switch button[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--on-primary);
+}
