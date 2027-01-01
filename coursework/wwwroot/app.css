@@ -36,6 +36,36 @@
     --success-text: #1F6B45;
 }
 
+.dark {
+    color-scheme: dark;
+    --background: linear-gradient(to bottom, #6E0B1A 0%, #6E0B1A 20%, #4A0E17 42%, #2C0F13 65%, #180C0D 100%);
+    --on-background: #FBEDE4;
+    --sidebar: #1A0C0E;
+    --sidebar-text: #DDBFB4;
+    --sidebar-hover: #3A1218;
+    --sidebar-active: #FFE9DC;
+    --sidebar-active-text: #211513;
+    --search: #3D0A14;
+    --search-text: #E8C9BE;
+    --panel: #241416;
+    --panel-alt: #2E1B1E;
+    --border: #45292D;
+    --text: #FBEDE4;
+    --muted: #C2A49B;
+    --dark-card: #3A1218;
+    --dark-card-text: #FBEDE4;
+    --primary: #FFE9DC;
+    --on-primary: #211513;
+    --light-button: #FFE9DC;
+    --light-button-text: #211513;
+    --danger: #D42A38;
+    --danger-text: #FF8A8F;
+    --tint: #4F1820;
+    --tint-text: #FFC2BA;
+    --success: #1F3A2A;
+    --success-text: #8FD3A6;
+}
+
 /* ---------- Basics ---------- */
 
 * {

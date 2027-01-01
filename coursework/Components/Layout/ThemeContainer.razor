@@ -1,7 +1,19 @@
-<div class="app light">
+@* Wraps the whole app and decides which set of colours from app.css is used. *@
+
+<div class="app @(isDarkMode ? "dark" : "light")">
     @ChildContent
+
+    <ThemeToggle IsDarkMode="isDarkMode" OnToggle="ToggleTheme" />
 </div>
 
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool isDarkMode = ThemeService.IsDarkMode();
+
+    private void ToggleTheme()
+    {
+        isDarkMode = !isDarkMode;
+        ThemeService.SetDarkMode(isDarkMode);
+    }
 }

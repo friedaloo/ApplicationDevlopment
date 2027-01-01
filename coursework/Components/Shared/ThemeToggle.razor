@@ -1,0 +1,10 @@
+<button class="theme-toggle" aria-label="@label" title="@label" @onclick="OnToggle">
+    <Icon Name="@(IsDarkMode ? "sun" : "moon")" Size="22" />
+</button>
+
+@code {
+    [Parameter] public bool IsDarkMode { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
+
+    private string label => IsDarkMode ? "Switch to light mode" : "Switch to dark mode";
+}
