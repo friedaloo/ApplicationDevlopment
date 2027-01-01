@@ -1,0 +1,74 @@
+@page "/signup"
+@layout AuthLayout
+@inject NavigationManager Navigation
+
+<form class="panel auth-form form" @onsubmit="SignUpTeacher">
+    <div>
+        <h1>Sign up</h1>
+        <p class="muted">Set up your teacher account.</p>
+    </div>
+
+    <label class="field">
+        <span>Name</span>
+        <input class="input" @bind="name" />
+    </label>
+
+    <PasswordField Label="Password" @bind-Value="password" />
+    <PasswordField Label="Re-enter password" @bind-Value="repeatedPassword" />
+
+    @if (errorMessage != null)
+    {
+        <p class="error-message" role="alert">@errorMessage</p>
+    }
+
+    <button type="submit" class="button button-primary">Create account</button>
+</form>
+
+@code {
+    private const int MinimumPasswordLength = 8;
+
+    private string name = "";
+    private string password = "";
+    private string repeatedPassword = "";
+    private string? errorMessage;
+
+    // Only one teacher uses this app, so sign up is closed once an account exists.
+    protected override void OnInitialized()
+    {
+        if (AuthService.HasAccount)
+        {
+            Navigation.NavigateTo("/login");
+        }
+    }
+
+    private void SignUpTeacher()
+    {
+        errorMessage = FindError();
+
+        if (errorMessage == null)
+        {
+            AuthService.SignUp(name, password);
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    private string? FindError()
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "Enter your name.";
+        }
+
+        if (password.Length < MinimumPasswordLength)
+        {
+            return $"Use at least {MinimumPasswordLength} characters for your password.";
+        }
+
+        if (password != repeatedPassword)
+        {
+            return "The two passwords don't match.";
+        }
+
+        return null;
+    }
+}

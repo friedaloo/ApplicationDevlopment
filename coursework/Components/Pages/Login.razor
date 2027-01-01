@@ -1,0 +1,50 @@
+@page "/login"
+@layout AuthLayout
+@inject NavigationManager Navigation
+
+<form class="panel auth-form form" @onsubmit="LogIn">
+    <div>
+        <h1>Log in</h1>
+        <p class="muted">Enter your name and password.</p>
+    </div>
+
+    <label class="field">
+        <span>Name</span>
+        <input class="input" @bind="name" />
+    </label>
+
+    <PasswordField Label="Password" @bind-Value="password" />
+
+    @if (errorMessage != null)
+    {
+        <p class="error-message" role="alert">@errorMessage</p>
+    }
+
+    <button type="submit" class="button button-primary">Log in</button>
+</form>
+
+@code {
+    private string name = "";
+    private string password = "";
+    private string? errorMessage;
+
+    protected override void OnInitialized()
+    {
+        if (!AuthService.HasAccount)
+        {
+            Navigation.NavigateTo("/signup");
+        }
+    }
+
+    private void LogIn()
+    {
+        if (AuthService.LogIn(name, password))
+        {
+            Navigation.NavigateTo("/");
+        }
+        else
+        {
+            errorMessage = "That name and password don't match.";
+        }
+    }
+}

@@ -1,0 +1,17 @@
+<nav class="pagination" aria-label="Pages">
+    <button class="button button-secondary" disabled="@(CurrentPage <= 1)" @onclick="() => OnPageChanged.InvokeAsync(CurrentPage - 1)">
+        <Icon Name="previous" Size="16" /> Previous
+    </button>
+
+    <strong>Page @CurrentPage of @TotalPages</strong>
+
+    <button class="button button-secondary" disabled="@(CurrentPage >= TotalPages)" @onclick="() => OnPageChanged.InvokeAsync(CurrentPage + 1)">
+        Next <Icon Name="next" Size="16" />
+    </button>
+</nav>
+
+@code {
+    [Parameter] public int CurrentPage { get; set; }
+    [Parameter] public int TotalPages { get; set; }
+    [Parameter] public EventCallback<int> OnPageChanged { get; set; }
+}

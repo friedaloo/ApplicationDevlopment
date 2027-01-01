@@ -1,27 +1,47 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">coursework</a>
-    </div>
-</div>
+﻿@inject NavigationManager Navigation
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler"/>
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+<aside class="sidebar">
+    <nav aria-label="Main">
+        @foreach (var item in items)
+        {
+            <NavLink class="nav-item" href="@item.Url" Match="@item.Match" aria-label="@item.Name">
+                <Icon Name="@item.Icon" Size="24" />
+                <span class="tooltip">@item.Name</span>
             </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
+        }
     </nav>
-</div>
+
+    <button class="nav-item" aria-label="Log out" @onclick="() => isConfirmingLogOut = true">
+        <Icon Name="log-out" Size="24" />
+        <span class="tooltip">Log out</span>
+    </button>
+</aside>
+
+@if (isConfirmingLogOut)
+{
+    <ConfirmationDialog Title="Log out?"
+                        Message="You'll need your password to get back in."
+                        ConfirmText="Log out"
+                        OnConfirm="LogOut"
+                        OnCancel="() => isConfirmingLogOut = false" />
+}
+
+@code {
+    private record NavItem(string Name, string Url, string Icon, NavLinkMatch Match = NavLinkMatch.Prefix);
+
+    private readonly NavItem[] items =
+    [
+        new("Home", "/", "home", NavLinkMatch.All),
+        new("Students", "/students", "students"),
+        new("Subjects", "/subjects", "subjects"),
+        new("Marks", "/marks", "marks")
+    ];
+
+    private bool isConfirmingLogOut;
+
+    private void LogOut()
+    {
+        AuthService.LogOut();
+        Navigation.NavigateTo("/login");
+    }
+}

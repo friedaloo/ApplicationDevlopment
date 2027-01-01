@@ -1,0 +1,33 @@
+@* A box in the middle of the screen with a dark layer behind it. Escape closes it. *@
+
+<div class="dialog-background">
+    <section class="dialog" role="dialog" aria-modal="true" aria-label="@Title"
+             tabindex="-1" @ref="dialogBox" @onkeydown="CloseOnEscape">
+        <h2>@Title</h2>
+        @ChildContent
+    </section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private ElementReference dialogBox;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await dialogBox.FocusAsync();
+        }
+    }
+
+    private async Task CloseOnEscape(KeyboardEventArgs key)
+    {
+        if (key.Key == "Escape")
+        {
+            await OnClose.InvokeAsync();
+        }
+    }
+}

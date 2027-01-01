@@ -1,0 +1,16 @@
+.badge {
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.active {
+    background: var(--success);
+    color: var(--success-text);
+}
+
+.inactive {
+    background: var(--panel-alt);
+    color: var(--muted);
+}

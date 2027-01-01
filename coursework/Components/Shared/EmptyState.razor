@@ -1,0 +1,13 @@
+<div class="empty-state">
+    <span class="icon-tile"><Icon Name="@IconName" Size="24" /></span>
+    <h2>@Title</h2>
+    <p class="muted">@Message</p>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string IconName { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Message { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
